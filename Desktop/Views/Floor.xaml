@@ -1,0 +1,164 @@
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Foreground="White" x:Class="Desktop.Views.Floor">
+    <UserControl.Resources>
+        <ItemsPanelTemplate x:Key="Layer">
+            <Canvas/>
+        </ItemsPanelTemplate>
+        <Style TargetType="ContentPresenter" x:Key="Position">
+            <Setter Property="Canvas.Left" Value="{Binding X}"/>
+            <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+        </Style>
+        <Style x:Key="Zoom" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="Background" Value="#090909"/>
+            <Setter Property="Margin" Value="0,2"/>
+        </Style>
+    </UserControl.Resources>
+    <DockPanel>
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10" TextElement.FontSize="13">
+            <TextBlock Foreground="#F02229" Text="■ "/>
+            <TextBlock Text="Выбрано" Margin="0,0,20,0"/>
+            <TextBlock Text="■  Свободно" Margin="0,0,20,0"/>
+            <TextBlock Foreground="#999999" Text="■  Занято" Margin="0,0,20,0"/>
+            <TextBlock Foreground="#ECA36E" Text="■  Ремонт"/>
+        </WrapPanel>
+        <Border Background="#1B1B1B" CornerRadius="12" Padding="9">
+            <Grid>
+                <Grid ClipToBounds="True" Background="Transparent" x:Name="Viewport" MouseWheel="Wheel"
+                    MouseLeftButtonDown="BeginPan" MouseMove="Pan" MouseLeftButtonUp="EndPan">
+                    <Viewbox Margin="46,6" Stretch="Uniform" RenderTransformOrigin="0.5,0.5">
+                        <Viewbox.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform x:Name="Scale"/>
+                                <TranslateTransform x:Name="Offset"/>
+                            </TransformGroup>
+                        </Viewbox.RenderTransform>
+                        <Grid Width="{Binding Width}" Height="{Binding Height}">
+                            <ItemsControl ItemsSource="{Binding Walls}" ItemsPanel="{StaticResource Layer}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Line X1="{Binding X}" X2="{Binding EndX}" Y1="{Binding Y}"
+                                            Y2="{Binding EndY}" Stroke="#EEEEEE" StrokeThickness="2.1"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <ItemsControl ItemsSource="{Binding Signs}" ItemsPanel="{StaticResource Layer}"
+                                ItemContainerStyle="{StaticResource Position}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Text}" FontSize="13" FontWeight="Bold"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <ItemsControl ItemsSource="{Binding Rooms}" ItemsPanel="{StaticResource Layer}"
+                                ItemContainerStyle="{StaticResource Position}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Width="{Binding Width}" Height="{Binding Height}">
+                                            <TextBlock Text="{Binding Name}" HorizontalAlignment="Center"
+                                                VerticalAlignment="Top" FontWeight="Bold" Margin="0,10"
+                                                FontSize="15"/>
+                                            <ItemsControl ItemsSource="{Binding Stations}"
+                                                ItemsPanel="{StaticResource Layer}"
+                                                ItemContainerStyle="{StaticResource Position}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Button
+                                                            Command="{Binding DataContext.Select,RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding Data}"
+                                                            ToolTip="{Binding Hint}"
+                                                            ToolTipService.InitialShowDelay="150"
+                                                            Width="{Binding Size}" Height="{Binding Size}"
+                                                            AutomationProperties.Name="{Binding Hint}"
+                                                            Padding="0">
+                                                            <Button.Template>
+                                                                <ControlTemplate TargetType="Button">
+                                                                    <Border x:Name="Tile" CornerRadius="7"
+                                                                        Background="White"
+                                                                        BorderThickness="0,3,0,0"
+                                                                        BorderBrush="{Binding Stripe}">
+                                                                        <TextBlock x:Name="Number"
+                                                                            Text="{Binding Label}"
+                                                                            Foreground="#151515"
+                                                                            HorizontalAlignment="Center"
+                                                                            VerticalAlignment="Center"
+                                                                            FontWeight="SemiBold" FontSize="14"
+                                                                            TextTrimming="CharacterEllipsis"
+                                                                            Margin="1,0,1,3"/>
+                                                                    </Border>
+                                                                    <ControlTemplate.Triggers>
+                                                                        <DataTrigger Binding="{Binding Tone}"
+                                                                            Value="busy">
+                                                                            <Setter TargetName="Tile"
+                                                                                Property="Background"
+                                                                                Value="#898989"/>
+                                                                            <Setter TargetName="Tile"
+                                                                                Property="BorderBrush"
+                                                                                Value="#898989"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Tone}"
+                                                                            Value="held">
+                                                                            <Setter TargetName="Tile"
+                                                                                Property="Background"
+                                                                                Value="#898989"/>
+                                                                            <Setter TargetName="Tile"
+                                                                                Property="BorderBrush"
+                                                                                Value="#898989"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Tone}"
+                                                                            Value="fault">
+                                                                            <Setter TargetName="Tile"
+                                                                                Property="Background"
+                                                                                Value="#ECA36E"/>
+                                                                            <Setter TargetName="Tile"
+                                                                                Property="BorderBrush"
+                                                                                Value="#ECA36E"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Picked}"
+                                                                            Value="True">
+                                                                            <Setter TargetName="Tile"
+                                                                                Property="Background"
+                                                                                Value="#E10A11"/>
+                                                                            <Setter TargetName="Number"
+                                                                                Property="Foreground"
+                                                                                Value="White"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Focused}"
+                                                                            Value="True">
+                                                                            <Setter TargetName="Tile"
+                                                                                Property="BorderBrush"
+                                                                                Value="#FF1019"/>
+                                                                            <Setter TargetName="Tile"
+                                                                                Property="BorderThickness"
+                                                                                Value="3"/>
+                                                                        </DataTrigger>
+                                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                                            <Setter TargetName="Tile"
+                                                                                Property="Opacity" Value=".72"/>
+                                                                        </Trigger>
+                                                                    </ControlTemplate.Triggers>
+                                                                </ControlTemplate>
+                                                            </Button.Template>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Grid>
+                    </Viewbox>
+                </Grid>
+                <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Content="+" Style="{StaticResource Zoom}" Click="ZoomIn" ToolTip="Приблизить"/>
+                    <Button Content="◎" Style="{StaticResource Zoom}" Click="Reset" ToolTip="Показать весь зал"/>
+                    <Button Content="−" Style="{StaticResource Zoom}" Click="ZoomOut" ToolTip="Отдалить"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </DockPanel>
+</UserControl>

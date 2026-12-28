@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  
+  <ItemGroup>
+    <ProjectReference Include="../Interfaces/Interfaces.csproj" />
+  </ItemGroup>
+</Project>
